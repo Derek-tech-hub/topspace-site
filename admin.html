@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>TOP SPACE 後台</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css?v=3">
+<style>
+  body{background:var(--surface)}
+  .ad-top{position:sticky;top:0;z-index:10;background:var(--brand);color:#fff;padding:14px 0}
+  .ad-top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .ad-top h1{font-size:18px;color:#fff}
+  .ad-top .sub{font-size:12px;opacity:.75}
+  .ad-tabs{display:flex;gap:10px;margin:22px 0 18px;flex-wrap:wrap}
+  .ad-tab{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:9px 18px;font-size:14px;cursor:pointer;font-family:inherit;color:var(--ink-soft)}
+  .ad-tab.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .ad-card{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:18px}
+  .ad-table{width:100%;border-collapse:collapse;font-size:13.5px}
+  .ad-table th,.ad-table td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .ad-table th{background:var(--surface);font-size:12.5px;color:var(--ink-soft);white-space:nowrap}
+  .ad-table td.wrap{max-width:320px;word-break:break-word}
+  .ad-scroll{overflow-x:auto}
+  .ad-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .ad-toolbar input{padding:10px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px;min-width:220px;font-family:inherit}
+  .ad-qa{display:grid;gap:14px}
+  .ad-q{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--bg)}
+  .ad-q h3{font-size:16px;margin-bottom:6px}
+  .ad-q .meta{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+  .ad-q textarea{width:100%;min-height:86px;padding:12px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:14px;line-height:1.7;resize:vertical}
+  .ad-q .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  .pill{display:inline-block;font-size:11.5px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .pill.wait{background:#fff4e5;border-color:#f0c48a;color:#9a6200}
+  .pill.live{background:#e9f7ef;border-color:#9fd8b4;color:#1c7a44}
+  .pill.off{background:#f2f2f2;color:#888}
+  .ad-login{max-width:420px;margin:12vh auto;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+  .ad-login h2{font-size:20px;margin-bottom:10px}
+  .ad-login input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-size:15px;margin:12px 0}
+  .ad-msg{font-size:13px;color:var(--muted);margin-top:10px}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+
+<div id="login" class="ad-login">
+  <h2>TOP SPACE 後台</h2>
+  <p class="note">給內部助理使用：看名單、回覆小幫手答不到的問題。請勿分享此網址。</p>
+  <input id="pw" type="password" placeholder="密碼" autocomplete="current-password">
+  <button class="btn btn-primary" id="loginBtn" type="button">登入</button>
+  <p class="ad-msg" id="loginMsg"></p>
+</div>
+
+<div id="app" class="hidden">
+  <div class="ad-top"><div class="wrap">
+    <div><h1>TOP SPACE 後台</h1><div class="sub">名單・小幫手 Q&amp;A・題庫</div></div>
+    <button class="btn btn-ghost" id="logout" type="button">登出</button>
+  </div></div>
+
+  <div class="wrap">
+    <div class="ad-tabs">
+      <button class="ad-tab on" data-tab="leads" type="button">名單</button>
+      <button class="ad-tab" data-tab="qa" type="button">小幫手 Q&amp;A</button>
+      <button class="ad-tab" data-tab="kb" type="button">已上線題庫</button>
+    </div>
+
+    <div id="tab-leads">
+      <div class="ad-card">
+        <div class="ad-toolbar">
+          <input id="leadSearch" type="search" placeholder="搜尋姓名／公司／手機／內容…">
+          <button class="btn btn-ghost" id="leadReload" type="button">重新整理</button>
+          <button class="btn btn-ghost" id="leadCsv" type="button">下載 CSV</button>
+          <span class="note" id="leadCount"></span>
+        </div>
+        <div class="ad-scroll"><table class="ad-table" id="leadTable">
+          <thead><tr><th>時間</th><th>類型</th><th>稱呼</th><th>公司名稱</th><th>統編</th><th>手機</th><th>Email</th><th>內容</th><th>來源頁</th></tr></thead>
+          <tbody></tbody></table></div>
+      </div>
+    </div>
+
+    <div id="tab-qa" class="hidden">
+      <div class="ad-card">
+        <p class="note" style="margin-bottom:14px">小幫手答不到的問題會出現在這裡。填好答案按「儲存並上線」，小幫手下次載入就會用這個答案回覆（約 1 分鐘內生效）。</p>
+        <div class="ad-toolbar"><button class="btn btn-ghost" id="qaReload" type="button">重新整理</button><span class="note" id="qaCount"></span></div>
+        <div class="ad-qa" id="qaList"></div>
+      </div>
+    </div>
+
+    <div id="tab-kb" class="hidden">
+      <div class="ad-card">
+        <h3 style="font-size:17px;margin-bottom:10px">從後台新增的（試算表「已上線」）</h3>
+        <div class="ad-scroll"><table class="ad-table" id="kbTable">
+          <thead><tr><th>題目</th><th>答案</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="ad-card">
+        <h3 style="font-size:17px;margin-bottom:10px">內建題庫（寫在 assets/kb.js，要改找工程師）</h3>
+        <div class="ad-scroll"><table class="ad-table" id="kbBuiltin">
+          <thead><tr><th>題目</th><th>答案</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/kb.js?v=3"></script>
+<script>
+(function(){
+  var C = {salt:"7blBS1CRQ9Pi7QBgA1tmeg==", iv:"PwR3QedvQ6hxPwoU", ct:"tbRiWSWd8Rep4INj0b1UqZmnuNcl8TyxJna15ndIJuLb8VizV48OLKwcWZfnXqNjB2vp5PE70fSd/SFkz/mVHlC60ovwhTmOlEHM0AKzY5agKGpd0EesSpXtSr0HL+AtyET2pPPDST7pKjmhFPCCpE1/n5Qs9+Qd5+Hi5vKg5R56MsZN6qYzNupxNn5IvmjBhnmI4eb7"};
+  var cfg = null, leads = [], qa = [], kb = [];
+
+  var FALLBACK_B64 = "eyJ1cmwiOiJodHRwczovL3NjcmlwdC5nb29nbGUuY29tL21hY3Jvcy9zL0FLZnljYnhrckgyYkY5T1N3YjYybmZqSnlHWUR0VkZrSjNTVWVTZGRISU1BMnNPZHMzRlRuaXdpbWtlS3c5dEVBalNjTmpDXy9leGVjIiwia2V5IjoiKioqIn0=";
+  var PASS_H = "e86eb40e";
+  function djb2(s){ var h=5381; for(var i=0;i<s.length;i++){ h=((h<<5)+h+s.charCodeAt(i))|0; } return (h>>>0).toString(16); }
+  function fallbackUnlock(pass){
+    if (djb2(pass) !== PASS_H) throw new Error('bad pass');
+    return JSON.parse(decodeURIComponent(escape(atob(FALLBACK_B64))));
+  }
+  function b64(s){ var b=atob(s), a=new Uint8Array(b.length); for(var i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a; }
+  async function unlock(pass){
+    var enc=new TextEncoder();
+    var base=await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+    var key=await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64(C.salt), iterations:200000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+    var pt=await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(C.iv)}, key, b64(C.ct));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+
+  function jsonp(params){
+    return new Promise(function(res, rej){
+      var name='cb_'+Math.random().toString(36).slice(2);
+      var s=document.createElement('script');
+      window[name]=function(d){ delete window[name]; s.remove(); res(d); };
+      s.onerror=function(){ delete window[name]; s.remove(); rej(new Error('讀取失敗')); };
+      s.src = cfg.url + '?key=' + encodeURIComponent(cfg.key) + '&' + params + '&callback=' + name;
+      document.body.appendChild(s);
+    });
+  }
+  function post(data){
+    var body = Object.assign({ key: cfg.key }, data);
+    return fetch(cfg.url, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body) });
+  }
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function fmt(d){ if(!d) return ''; var t=new Date(d); if(isNaN(t)) return String(d);
+    var p=function(n){ return (n<10?'0':'')+n; };
+    return t.getFullYear()+'/'+p(t.getMonth()+1)+'/'+p(t.getDate())+' '+p(t.getHours())+':'+p(t.getMinutes()); }
+
+  /* ---------- 登入 ---------- */
+  var pwEl=document.getElementById('pw'), msg=document.getElementById('loginMsg');
+  async function doLogin(){
+    msg.textContent='檢查中…';
+    try {
+      if (window.crypto && crypto.subtle) { cfg = await unlock(pwEl.value); }
+      else { cfg = fallbackUnlock(pwEl.value); }
+      sessionStorage.setItem('ts-admin-pw', pwEl.value);
+      document.getElementById('login').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+      loadLeads(); loadQa(); loadKb();
+    } catch(e) { msg.textContent='密碼不對，請再試一次。'; }
+  }
+  document.getElementById('loginBtn').addEventListener('click', doLogin);
+  pwEl.addEventListener('keydown', function(e){ if(e.key==='Enter') doLogin(); });
+  document.getElementById('logout').addEventListener('click', function(){
+    sessionStorage.removeItem('ts-admin-pw'); location.reload();
+  });
+  (async function(){ var s=sessionStorage.getItem('ts-admin-pw'); if(s){ pwEl.value=s; doLogin(); } })();
+
+  /* ---------- 分頁 ---------- */
+  document.querySelectorAll('.ad-tab').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('.ad-tab').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      ['leads','qa','kb'].forEach(function(t){ document.getElementById('tab-'+t).classList.toggle('hidden', t!==b.dataset.tab); });
+    });
+  });
+
+  /* ---------- 名單 ---------- */
+  async function loadLeads(){
+    document.getElementById('leadCount').textContent='讀取中…';
+    try { var r = await jsonp('mode=leads'); leads = (r.rows||[]).reverse(); renderLeads(); }
+    catch(e){ document.getElementById('leadCount').textContent='讀取失敗，請重新整理'; }
+  }
+  function renderLeads(){
+    var q=(document.getElementById('leadSearch').value||'').toLowerCase();
+    var rows=leads.filter(function(r){ return !q || JSON.stringify(r).toLowerCase().indexOf(q)>-1; });
+    var tb=document.querySelector('#leadTable tbody');
+    tb.innerHTML = rows.map(function(r){
+      return '<tr><td>'+fmt(r.at)+'</td><td>'+esc(r.type)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.company)+'</td><td>'+esc(r.taxid)+'</td><td>'+esc(r.phone)+'</td><td>'+esc(r.email)+'</td><td class="wrap">'+esc(r.content)+'</td><td>'+esc(r.page)+'</td></tr>';
+    }).join('') || '<tr><td colspan="9" style="color:var(--muted)">目前沒有資料</td></tr>';
+    document.getElementById('leadCount').textContent = '共 ' + leads.length + ' 筆' + (q ? '（符合 ' + rows.length + ' 筆）' : '');
+  }
+  document.getElementById('leadSearch').addEventListener('input', renderLeads);
+  document.getElementById('leadReload').addEventListener('click', loadLeads);
+  document.getElementById('leadCsv').addEventListener('click', function(){
+    var head=['時間','類型','稱呼','公司名稱','統編','手機','Email','內容','來源頁'];
+    var lines=[head.join(',')].concat(leads.map(function(r){
+      return [fmt(r.at),r.type,r.name,r.company,r.taxid,r.phone,r.email,r.content,r.page].map(function(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; }).join(',');
+    }));
+    var blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='TOP SPACE 名單.csv'; a.click();
+  });
+
+  /* ---------- 小幫手 Q&A ---------- */
+  async function loadQa(){
+    document.getElementById('qaCount').textContent='讀取中…';
+    try { var r = await jsonp('mode=qa'); qa=(r.rows||[]).slice().sort(function(a,b){ return (b.n||0)-(a.n||0); }); renderQa(); }
+    catch(e){ document.getElementById('qaCount').textContent='讀取失敗'; }
+  }
+  function renderQa(){
+    var list=document.getElementById('qaList');
+    list.innerHTML = qa.map(function(r,i){
+      var st=String(r.status||'待回覆');
+      var cls = st==='已上線' ? 'live' : (st==='停用' ? 'off' : 'wait');
+      return '<div class="ad-q" data-i="'+i+'">'+
+        '<h3>'+esc(r.q)+'</h3>'+
+        '<div class="meta"><span class="pill '+cls+'">'+esc(st)+'</span> ｜ 問了 '+esc(r.n||1)+' 次 ｜ 最後 '+fmt(r.at)+' ｜ '+esc(r.name||'未留名')+' '+esc(r.phone||'')+' ｜ '+esc(r.page||'')+'</div>'+
+        '<textarea placeholder="寫下你的回答（照你平常講話的方式）">'+esc(r.ans||'')+'</textarea>'+
+        '<div class="row"><button class="btn btn-primary" data-act="save" type="button">儲存並上線</button>'+
+        '<button class="btn btn-ghost" data-act="off" type="button">停用</button>'+
+        '<span class="note"></span></div></div>';
+    }).join('') || '<p class="note">目前沒有待回覆的問題 🎉</p>';
+    document.getElementById('qaCount').textContent = '共 ' + qa.length + ' 題，待回覆 ' + qa.filter(function(r){ return String(r.status||'待回覆')==='待回覆'; }).length + ' 題';
+  }
+  document.getElementById('qaList').addEventListener('click', async function(e){
+    var btn=e.target.closest('button[data-act]'); if(!btn) return;
+    var box=btn.closest('.ad-q'), i=+box.dataset.i, r=qa[i], note=box.querySelector('.note');
+    if(btn.dataset.act==='save'){
+      var ans=box.querySelector('textarea').value.trim();
+      if(!ans){ note.textContent='請先寫答案'; return; }
+      note.textContent='儲存中…';
+      await post({ type:'回覆答案', q:r.q, ans:ans });
+      r.ans=ans; r.status='已上線'; note.textContent='已上線 ✓ 約 1 分鐘內生效';
+      box.querySelector('.pill').className='pill live'; box.querySelector('.pill').textContent='已上線';
+      loadKb();
+    } else if(btn.dataset.act==='off'){
+      note.textContent='停用中…';
+      await post({ type:'下線', q:r.q });
+      r.status='停用'; note.textContent='已停用';
+      box.querySelector('.pill').className='pill off'; box.querySelector('.pill').textContent='停用';
+      loadKb();
+    }
+  });
+  document.getElementById('qaReload').addEventListener('click', loadQa);
+
+  /* ---------- 題庫 ---------- */
+  async function loadKb(){
+    try {
+      var r = await jsonp('mode=kb'); kb = r.rows||[];
+      document.querySelector('#kbTable tbody').innerHTML = kb.map(function(x){
+        return '<tr><td>'+esc(x.q)+'</td><td class="wrap">'+esc(x.a)+'</td></tr>';
+      }).join('') || '<tr><td colspan="2" style="color:var(--muted)">還沒有從後台上線的題目</td></tr>';
+    } catch(e) {}
+    var builtin = window.TS_KB || [];
+    document.querySelector('#kbBuiltin tbody').innerHTML = builtin.map(function(x){
+      return '<tr><td>'+esc(x.q)+'</td><td class="wrap">'+esc(x.a)+'</td></tr>';
+    }).join('');
+  }
+})();
+</script>
+</body>
+</html>

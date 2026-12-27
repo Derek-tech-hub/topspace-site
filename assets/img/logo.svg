@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 122" role="img" aria-label="TOP SPACE 商務中心">
+  <rect x="4" y="22" width="76" height="76" rx="16" fill="#cf1426"/>
+  <rect x="20" y="38" width="44" height="12" rx="3" fill="#ffffff"/>
+  <rect x="36" y="50" width="12" height="28" rx="3" fill="#ffffff"/>
+  <text x="100" y="70" font-family="'Helvetica Neue',Helvetica,Arial,'PingFang TC',sans-serif" font-weight="700" font-size="46" letter-spacing="2.5"><tspan fill="#1b1f24">TOP</tspan><tspan fill="#cf1426" dx="12">SPACE</tspan></text>
+  <rect x="102" y="82" width="352" height="1.5" fill="#e3e5e9"/>
+  <text x="103" y="106" font-family="'PingFang TC','Noto Sans TC','Helvetica Neue',sans-serif" font-size="14.5" fill="#8a9099" letter-spacing="3.2">商務中心</text>
+  <text x="196" y="106" font-family="'PingFang TC','Noto Sans TC','Helvetica Neue',sans-serif" font-size="14.5" fill="#8a9099" letter-spacing="2.6">公司登記・教室租借</text>
+</svg>
