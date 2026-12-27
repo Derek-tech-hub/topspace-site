@@ -34,6 +34,13 @@
         var kk = norm(k);
         if (kk && t.indexOf(kk) > -1) s += kk.length + 1;
       });
+      /* 後台新增的題目（或題目字面）用「連續 4 個字相同」也算中 */
+      var qq = norm(item.q || '');
+      if (qq.length >= 4 && t.length >= 4) {
+        for (var i = 0; i <= t.length - 4; i++) {
+          if (qq.indexOf(t.substr(i, 4)) > -1) { s += 8; break; }
+        }
+      }
       if (s > bestScore) { bestScore = s; best = item; }
     });
     return bestScore >= 2 ? { item: best, score: bestScore } : null;
