@@ -2,7 +2,7 @@
 /* 樣式切換：只改 CSS 變數，不動版面 —— 示範「改樣子不用重做」 */
 (function(){
   var root=document.documentElement;
-  var saved=localStorage.getItem('ts-theme')||'cool';
+  var saved=localStorage.getItem('ts-theme')||root.getAttribute('data-theme')||'brand';
   root.setAttribute('data-theme',saved);
   function mark(){document.querySelectorAll('.sw').forEach(function(b){
     b.classList.toggle('on',b.dataset.set===root.getAttribute('data-theme'));});}
