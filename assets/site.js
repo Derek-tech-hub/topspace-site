@@ -26,7 +26,7 @@
   /* 轉換追蹤：正式上線時把 gtag 換成你的 Google Ads / GA4 轉換 ID */
   window.tsTrack = function(action){
     if (typeof window.gtag === 'function') {
-      window.gtag('event', 'conversion', { event_category: 'lead', event_label: action });
+      window.gtag('event', action, { event_category: 'lead' });
     }
     console.log('[track]', action);   // 示範版：只印到 console
   };
