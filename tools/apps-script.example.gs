@@ -16,24 +16,33 @@
  *
  *  改完程式：部署 → 管理部署 → 編輯 → 版本「新版本」→ 部署
  *  第一次啟用題庫：在編輯器選函式 seedKB → 執行（把 20 題預設寫進「題庫」分頁，只寫一次）
+ *
+ *  金鑰：PUBLIC_KEY 只能「新增」與讀題庫；SECRET_KEY 才能讀名單／改題庫（只存在後台）
  */
 const SHEET_LEAD = '名單';
 const SHEET_QA = 'TOP SPACE網站AI小幫手Q&A';
 const SHEET_KB = '題庫';
-const KEY = '***';
+const LEGACY_KEY = '***';  // 舊金鑰（過渡期用，之後可刪）
+const PUBLIC_KEY = '<PUBLIC_KEY>';   // 放在網站 assets/config.js（只能寫入＋讀題庫）
+const SECRET_KEY = '<SECRET_KEY>';   // 只在後台（admin.html 內以密碼加密）；可讀名單、改題庫
 
 function doPost(e) {
   let data = {};
   try { data = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) {}
-  if (KEY && data.key !== KEY) return ContentService.createTextOutput('bad key');
+  const k = String(data.key || '');
+  const isSecret = (k === SECRET_KEY);
+  if (!isSecret && k !== PUBLIC_KEY && k !== LEGACY_KEY) return ContentService.createTextOutput('bad key');
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const type = String(data.type || '');
   if (type.indexOf('待補題庫') >= 0) addQA(ss, data);
-  else if (type === '回覆答案') setAnswer(ss, data.q, data.ans, '已上線');
-  else if (type === '下線') setAnswer(ss, data.q, null, '停用');
-  else if (type === '題庫儲存') saveKb(ss, data);
-  else if (type === '題庫停用') setKbStatus(ss, data.id, '停用');
-  else if (type === '題庫啟用') setKbStatus(ss, data.id, '上線');
+  else if (type === '回覆答案' || type === '下線' || type === '題庫儲存' || type === '題庫停用' || type === '題庫啟用') {
+    if (!isSecret) return ContentService.createTextOutput('bad key');
+    if (type === '回覆答案') setAnswer(ss, data.q, data.ans, '已上線');
+    else if (type === '下線') setAnswer(ss, data.q, null, '停用');
+    else if (type === '題庫儲存') saveKb(ss, data);
+    else if (type === '題庫停用') setKbStatus(ss, data.id, '停用');
+    else if (type === '題庫啟用') setKbStatus(ss, data.id, '上線');
+  }
   else addLead(ss, data);
   return ContentService.createTextOutput('ok');
 }
@@ -309,9 +318,12 @@ function doGet(e) {
     if (cb) return ContentService.createTextOutput(cb + '(' + json + ')').setMimeType(ContentService.MimeType.JAVASCRIPT);
     return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
   }
-  if (KEY && p.key !== KEY) return out({ ok: false, error: 'bad key' });
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const k = String(p.key || '');
+  const isSecret = (k === SECRET_KEY);
+  if (!isSecret && k !== PUBLIC_KEY && k !== LEGACY_KEY) return out({ ok: false, error: 'bad key' });
   const mode = p.mode || 'qa';
+  if ((mode === 'leads' || mode === 'qa') && !isSecret) return out({ ok: false, error: 'bad key' });
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
 
   if (mode === 'leads') {
     const sh = ss.getSheetByName(SHEET_LEAD);

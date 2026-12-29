@@ -4,7 +4,7 @@
    line：LINE 官方帳號連結 */
 window.TS_CONFIG = {
   sheetUrl: 'https://script.google.com/macros/s/AKfycbxkrH2bF9OSwb62nfjJyGYDtVFkJ3SUeSddHIMA2sOds3FTniwimkeKw9tEAjScNjC_/exec',
-  sheetKey: '***',
+  sheetKey: 'tsp-b1177ce93b5f30b3',
   email: 'tradico.tw@gmail.com',
   line: 'https://lin.ee/TAobqTd'
 };

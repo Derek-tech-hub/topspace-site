@@ -20,7 +20,8 @@
 ```
 
 - `assets/config.js`：`sheetUrl`、`sheetKey`、`email`、`line`、`TS_ADS_CONV`（Ads 轉換標籤，目前空）。
-- Apps Script 程式備份在 `tools/apps-script.gs`（單檔；改完要屋主貼到試算表的 Apps Script 並「部署 → 管理部署 → 編輯 → 新版本」才會生效）。
+- Apps Script 正式程式（含金鑰）**不放在 repo**，本機在 `~/topspace-keys/apps-script.gs`；repo 只有去金鑰的 `tools/apps-script.example.gs`。改完要屋主貼到試算表的 Apps Script 並「部署 → 管理部署 → 編輯 → 新版本」才會生效。
+- **兩把金鑰**：`PUBLIC_KEY`（在 `assets/config.js`，只能新增名單/待補題庫、讀題庫 `mode=kb`）；`SECRET_KEY`（只在 admin.html 以密碼 AES 加密，才能 `mode=leads|qa` 與改題庫）。不要把 SECRET_KEY 放進任何公開檔案。
 - 本機（127.0.0.1 / localhost）`tsLead` 會直接 return 不送出，避免測試污染名單。
 - 讀取（後台、小幫手題庫）走 JSONP：`sheetUrl?key=...&mode=qa|leads|kb&callback=fn`。
 

@@ -32,7 +32,7 @@ assets/kb.js        小幫手「內建」題庫（20 題，試算表題庫空的
 assets/assistant.js 小幫手（關鍵字比對、名單、待補題庫）
 assets/config.js    sheetUrl / sheetKey / email / line / TS_ADS_CONV
 assets/img/         logo、照片、平面圖、favicon、icons/
-tools/apps-script.gs  Google Apps Script 後端程式（貼到試算表的 Apps Script）
+tools/apps-script.example.gs  Apps Script 範例（金鑰已用 <PUBLIC_KEY>/<SECRET_KEY> 取代；正式版含金鑰，不放 repo）
 raw/                原始素材照片（不進 git）
 ```
 

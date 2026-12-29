@@ -121,16 +121,8 @@
 <script src="assets/kb.js?v=11"></script>
 <script>
 (function(){
-  var C = {salt:"7blBS1CRQ9Pi7QBgA1tmeg==", iv:"PwR3QedvQ6hxPwoU", ct:"tbRiWSWd8Rep4INj0b1UqZmnuNcl8TyxJna15ndIJuLb8VizV48OLKwcWZfnXqNjB2vp5PE70fSd/SFkz/mVHlC60ovwhTmOlEHM0AKzY5agKGpd0EesSpXtSr0HL+AtyET2pPPDST7pKjmhFPCCpE1/n5Qs9+Qd5+Hi5vKg5R56MsZN6qYzNupxNn5IvmjBhnmI4eb7"};
+  var C = {salt:"LkwbEp0nkl3z4UoI81nNSQ==", iv:"Uy/KX1J57bQcwSLR", ct:"vhD8cwXkHyW2NuOD0t1/xL95kqJWaHp3/Zkuxp9Rd9nCNuAXV8o2KDHmndM5KGyhycDNc4NLGEJvZojTC5l+S4Xri0N4d9SIWpkmmofNHSqZYL8dsLpFIYjT8xCnzJMQ4Hkz9YLbuGJf/IQiQSrBWAbJe/iGT3QA8nP9KV8IIlcRihQmoT/UIVgpD23zNt+V+NhHlDP+VdEXsxBY5SMKry2Qig0gy0FYD12iKxeWJjJUEViiZ38j"};
   var cfg = null, leads = [], qa = [], kb = [];
-
-  var FALLBACK_B64 = "eyJ1cmwiOiJodHRwczovL3NjcmlwdC5nb29nbGUuY29tL21hY3Jvcy9zL0FLZnljYnhrckgyYkY5T1N3YjYybmZqSnlHWUR0VkZrSjNTVWVTZGRISU1BMnNPZHMzRlRuaXdpbWtlS3c5dEVBalNjTmpDXy9leGVjIiwia2V5IjoiKioqIn0=";
-  var PASS_H = "e86eb40e";
-  function djb2(s){ var h=5381; for(var i=0;i<s.length;i++){ h=((h<<5)+h+s.charCodeAt(i))|0; } return (h>>>0).toString(16); }
-  function fallbackUnlock(pass){
-    if (djb2(pass) !== PASS_H) throw new Error('bad pass');
-    return JSON.parse(decodeURIComponent(escape(atob(FALLBACK_B64))));
-  }
   function b64(s){ var b=atob(s), a=new Uint8Array(b.length); for(var i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a; }
   async function unlock(pass){
     var enc=new TextEncoder();
@@ -165,13 +157,13 @@
   async function doLogin(){
     msg.textContent='檢查中…';
     try {
-      if (window.crypto && crypto.subtle) { cfg = await unlock(pwEl.value); }
-      else { cfg = fallbackUnlock(pwEl.value); }
+      if (!(window.crypto && crypto.subtle)) throw new Error('no crypto');
+      cfg = await unlock(pwEl.value);
       sessionStorage.setItem('ts-admin-pw', pwEl.value);
       document.getElementById('login').classList.add('hidden');
       document.getElementById('app').classList.remove('hidden');
       loadLeads(); loadQa(); loadKb(); loadKbEdit();
-    } catch(e) { msg.textContent='密碼不對，請再試一次。'; }
+    } catch(e) { msg.textContent='密碼不對（或這個連線不支援加密，請用 https 開啟）。'; }
   }
   document.getElementById('loginBtn').addEventListener('click', doLogin);
   pwEl.addEventListener('keydown', function(e){ if(e.key==='Enter') doLogin(); });
