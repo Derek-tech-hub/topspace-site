@@ -9,7 +9,7 @@
 <link rel="icon" href="assets/img/icons/favicon.ico?v=2" sizes="48x48">
 <link rel="apple-touch-icon" href="assets/img/icons/apple-touch-icon.png?v=2">
 <meta name="theme-color" content="#c0122a">
-<link rel="stylesheet" href="assets/style.css?v=9">
+<link rel="stylesheet" href="assets/style.css?v=11">
 <style>
   body{background:var(--surface)}
   .ad-top{position:sticky;top:0;z-index:10;background:var(--brand);color:#fff;padding:14px 0}
@@ -64,6 +64,7 @@
     <div class="ad-tabs">
       <button class="ad-tab on" data-tab="leads" type="button">名單</button>
       <button class="ad-tab" data-tab="qa" type="button">小幫手 Q&amp;A</button>
+      <button class="ad-tab" data-tab="kbedit" type="button">題庫管理</button>
       <button class="ad-tab" data-tab="kb" type="button">已上線題庫</button>
     </div>
 
@@ -89,6 +90,19 @@
       </div>
     </div>
 
+    <div id="tab-kbedit" class="hidden">
+      <div class="ad-card">
+        <p class="note" style="margin-bottom:14px">這裡就是小幫手的正式題庫。改完按「儲存」，網站約 1 分鐘內生效（訪客重新整理頁面後）。<br>
+        「關鍵字」用、分隔，客戶打字包含任一個就會配對到這題；空白代表只用題目文字比對。</p>
+        <div class="ad-toolbar">
+          <button class="btn btn-primary" id="kbNew" type="button">＋ 新增一題</button>
+          <button class="btn btn-ghost" id="kbReload" type="button">重新整理</button>
+          <span class="note" id="kbCount"></span>
+        </div>
+        <div class="ad-qa" id="kbEdit"></div>
+      </div>
+    </div>
+
     <div id="tab-kb" class="hidden">
       <div class="ad-card">
         <h3 style="font-size:17px;margin-bottom:10px">從後台新增的（試算表「已上線」）</h3>
@@ -104,7 +118,7 @@
   </div>
 </div>
 
-<script src="assets/kb.js?v=9"></script>
+<script src="assets/kb.js?v=11"></script>
 <script>
 (function(){
   var C = {salt:"7blBS1CRQ9Pi7QBgA1tmeg==", iv:"PwR3QedvQ6hxPwoU", ct:"tbRiWSWd8Rep4INj0b1UqZmnuNcl8TyxJna15ndIJuLb8VizV48OLKwcWZfnXqNjB2vp5PE70fSd/SFkz/mVHlC60ovwhTmOlEHM0AKzY5agKGpd0EesSpXtSr0HL+AtyET2pPPDST7pKjmhFPCCpE1/n5Qs9+Qd5+Hi5vKg5R56MsZN6qYzNupxNn5IvmjBhnmI4eb7"};
@@ -156,7 +170,7 @@
       sessionStorage.setItem('ts-admin-pw', pwEl.value);
       document.getElementById('login').classList.add('hidden');
       document.getElementById('app').classList.remove('hidden');
-      loadLeads(); loadQa(); loadKb();
+      loadLeads(); loadQa(); loadKb(); loadKbEdit();
     } catch(e) { msg.textContent='密碼不對，請再試一次。'; }
   }
   document.getElementById('loginBtn').addEventListener('click', doLogin);
@@ -171,7 +185,7 @@
     b.addEventListener('click', function(){
       document.querySelectorAll('.ad-tab').forEach(function(x){ x.classList.remove('on'); });
       b.classList.add('on');
-      ['leads','qa','kb'].forEach(function(t){ document.getElementById('tab-'+t).classList.toggle('hidden', t!==b.dataset.tab); });
+      ['leads','qa','kbedit','kb'].forEach(function(t){ document.getElementById('tab-'+t).classList.toggle('hidden', t!==b.dataset.tab); });
     });
   });
 
@@ -243,10 +257,69 @@
   });
   document.getElementById('qaReload').addEventListener('click', loadQa);
 
-  /* ---------- 題庫 ---------- */
+  /* ---------- 題庫管理（可編輯） ---------- */
+  var kbRows = [];
+  function renderKbEdit(){
+    var box=document.getElementById('kbEdit');
+    box.innerHTML = kbRows.map(function(r,i){
+      var st=String(r.status||'上線');
+      var cls = st==='停用' ? 'off' : 'live';
+      return '<div class="ad-q" data-i="'+i+'">'+
+        '<div class="row" style="margin-top:0"><span class="pill '+cls+'">'+esc(st)+'</span>'+
+        '<span class="note">id: '+esc(r.id)+'</span></div>'+
+        '<div class="field" style="margin-top:10px"><label style="font-size:12.5px;color:var(--muted)">題目（按鈕文字）</label><input type="text" data-f="q" value="'+esc(r.q)+'" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:14px"></div>'+
+        '<div class="field" style="margin-top:8px"><label style="font-size:12.5px;color:var(--muted)">關鍵字（用、分隔）</label><input type="text" data-f="kw" value="'+esc(r.kw)+'" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:14px"></div>'+
+        '<div class="field" style="margin-top:8px"><label style="font-size:12.5px;color:var(--muted)">答案</label><textarea data-f="a">'+esc(r.a)+'</textarea></div>'+
+        '<div class="row"><label style="font-size:12.5px;color:var(--muted)">答完出現的按鈕</label>'+
+        '<select data-f="act" style="padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:13.5px">'+
+        ['','line','pricing','space','resources'].map(function(v){ return '<option value="'+v+'"'+(String(r.act||'')===v?' selected':'')+'>'+(v||'（無）')+'</option>'; }).join('')+
+        '</select>'+
+        '<button class="btn btn-primary" data-act="save" type="button">儲存</button>'+
+        '<button class="btn btn-ghost" data-act="toggle" type="button">'+(st==='停用'?'啟用':'停用')+'</button>'+
+        '<span class="note"></span></div></div>';
+    }).join('') || '<p class="note">題庫是空的（小幫手會用內建的 20 題）。按「新增一題」或先在 Apps Script 執行 seedKB。</p>';
+    document.getElementById('kbCount').textContent = '共 ' + kbRows.length + ' 題，上線 ' + kbRows.filter(function(r){return String(r.status||'上線')!=='停用';}).length + ' 題';
+  }
+  async function loadKbEdit(){
+    try { var r = await jsonp('mode=kb'); kbRows = (r.rows||[]).filter(function(x){ return x.id !== undefined; }); renderKbEdit(); } catch(e){}
+  }
+  document.getElementById('kbReload').addEventListener('click', loadKbEdit);
+  document.getElementById('kbNew').addEventListener('click', function(){
+    kbRows.unshift({ id:'', q:'', kw:'', a:'', act:'', status:'上線' });
+    renderKbEdit();
+    var first=document.querySelector('#kbEdit .ad-q input[data-f=q]'); if(first) first.focus();
+  });
+  document.getElementById('kbEdit').addEventListener('click', async function(e){
+    var btn=e.target.closest('button[data-act]'); if(!btn) return;
+    var box=btn.closest('.ad-q'), i=+box.dataset.i, r=kbRows[i], note=box.querySelector('.note:last-child');
+    var q=box.querySelector('[data-f=q]').value.trim();
+    var kw=box.querySelector('[data-f=kw]').value.trim();
+    var a=box.querySelector('[data-f=a]').value.trim();
+    var act=box.querySelector('[data-f=act]').value;
+    if(btn.dataset.act==='save'){
+      if(!q || !a){ note.textContent='題目與答案都要填'; return; }
+      note.textContent='儲存中…';
+      if(!r.id) r.id='q'+Date.now();
+      await post({ type:'題庫儲存', id:r.id, q:q, kw:kw, a:a, act:act, status:'上線' });
+      r.q=q; r.kw=kw; r.a=a; r.act=act; r.status='上線';
+      note.textContent='已儲存 ✓ 約 1 分鐘內生效';
+      box.querySelector('.pill').className='pill live'; box.querySelector('.pill').textContent='上線';
+      loadKb();
+    } else if(btn.dataset.act==='toggle'){
+      var off=String(r.status||'上線')==='停用';
+      note.textContent='更新中…';
+      await post({ type: off?'題庫啟用':'題庫停用', id:r.id });
+      r.status = off?'上線':'停用';
+      note.textContent = off?'已啟用':'已停用';
+      box.querySelector('.pill').className='pill '+(off?'live':'off'); box.querySelector('.pill').textContent=r.status;
+      loadKb();
+    }
+  });
+
+  /* ---------- 題庫（唯讀） ---------- */
   async function loadKb(){
     try {
-      var r = await jsonp('mode=kb'); kb = r.rows||[];
+      var r = await jsonp('mode=kb'); kb = (r.rows||[]).filter(function(x){return String(x.status||'上線')!=='停用';}).map(function(x){return {q:x.q,a:x.a};});
       document.querySelector('#kbTable tbody').innerHTML = kb.map(function(x){
         return '<tr><td>'+esc(x.q)+'</td><td class="wrap">'+esc(x.a)+'</td></tr>';
       }).join('') || '<tr><td colspan="2" style="color:var(--muted)">還沒有從後台上線的題目</td></tr>';

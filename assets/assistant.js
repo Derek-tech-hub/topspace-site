@@ -208,11 +208,25 @@
     var cfg = window.TS_CONFIG || {};
     if (!cfg.sheetUrl) return;
     window.__tsKbCb = function (d) {
-      if (!d || !d.ok || !d.rows) return;
-      d.rows.forEach(function (r, i) {
+      if (!d || !d.ok) return;
+      var rows = d.rows || [];
+      /* 舊版 Apps Script 的 mode=kb 只回 {q,a}（沒有 id），要當成 QA 附加題，不能覆蓋內建題庫 */
+      var isBank = rows.length && rows[0].id !== undefined;
+      if (!isBank) { (d.qaRows = (d.qaRows || []).concat(rows)); rows = []; }
+      if (rows.length) {
+        var live = rows.filter(function (r) { return String(r.status || '上線') !== '停用' && r.q && r.a; });
+        if (live.length) {
+          KB.length = 0;
+          live.forEach(function (r, i) {
+            var kw = String(r.kw || '').split(/[、,，;；\s]+/).filter(Boolean);
+            KB.push({ id: r.id || ('sheet' + i), q: r.q, a: r.a, kw: kw, act: r.act || '' });
+          });
+        }
+      }
+      (d.qaRows || []).forEach(function (r, i) {
         if (!r.q || !r.a) return;
         if (KB.some(function (k) { return k.q === r.q; })) return;
-        KB.push({ id: 'sheet' + i, q: r.q, a: r.a, kw: [String(r.q).replace(/[\s，。？！、,.?!：:；;（）()]/g, '')] });
+        KB.push({ id: 'qa' + i, q: r.q, a: r.a, kw: [String(r.q).replace(/[\s，。？！、,.?!：:；;（）()【】]/g, '')] });
       });
     };
     var s = document.createElement('script');
