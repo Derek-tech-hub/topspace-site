@@ -8,3 +8,11 @@ window.TS_CONFIG = {
   email: 'tradico.tw@gmail.com',
   line: 'https://lin.ee/TAobqTd'
 };
+
+/* Google Ads 轉換標籤：在 Ads 後台建立「網站轉換」後會拿到 AW-947764074/xxxxxxxx 這種字串，
+   把對應的 key 填進來，該按鈕／事件就會回報轉換。
+   key 可用：line_nav、line_fab、line_space、line_footer、line_blog、line_apply、line_resources、apply_submit、lead_線上申請表單、lead_小幫手名單、lead_要轉真人 */
+window.TS_ADS_CONV = {
+  // apply_submit: 'AW-947764074/XXXXXXXX',
+  // line_nav: 'AW-947764074/YYYYYYYY'
+};

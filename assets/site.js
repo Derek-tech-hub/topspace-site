@@ -27,6 +27,8 @@
   window.tsTrack = function(action){
     if (typeof window.gtag === 'function') {
       window.gtag('event', action, { event_category: 'lead' });
+      var conv = (window.TS_ADS_CONV || {})[action];
+      if (conv) window.gtag('event', 'conversion', { send_to: conv });
     }
     console.log('[track]', action);   // 示範版：只印到 console
   };
