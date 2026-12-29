@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://topspace-hc.com.tw/sitemap.xml
+Sitemap: https://top-space.com.tw/sitemap.xml
