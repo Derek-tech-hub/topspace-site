@@ -11,6 +11,8 @@
  *    {key, type:'下線', q}                                 → 狀態「停用」
  *    {key, type:'題庫儲存', id?, q, kw, a, act}            → 新增／更新題庫一列
  *    {key, type:'題庫停用', id}                            → 題庫狀態設「停用」
+ *    {key, type:'題庫啟用', id}                            → 題庫狀態設「上線」
+ *    {key, type:'題庫刪除', id}                            → 從題庫分頁刪掉該列
  *    {key, type:'線上申請表單'|'小幫手名單'|'要轉真人', ...} → 寫入 名單
  *  GET ?key=***&mode=qa|leads|kb[&callback=fn]
  *
@@ -35,13 +37,14 @@ function doPost(e) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const type = String(data.type || '');
   if (type.indexOf('待補題庫') >= 0) addQA(ss, data);
-  else if (type === '回覆答案' || type === '下線' || type === '題庫儲存' || type === '題庫停用' || type === '題庫啟用') {
+  else if (type === '回覆答案' || type === '下線' || type === '題庫儲存' || type === '題庫停用' || type === '題庫啟用' || type === '題庫刪除') {
     if (!isSecret) return ContentService.createTextOutput('bad key');
     if (type === '回覆答案') setAnswer(ss, data.q, data.ans, '已上線');
     else if (type === '下線') setAnswer(ss, data.q, null, '停用');
     else if (type === '題庫儲存') saveKb(ss, data);
     else if (type === '題庫停用') setKbStatus(ss, data.id, '停用');
     else if (type === '題庫啟用') setKbStatus(ss, data.id, '上線');
+    else if (type === '題庫刪除') deleteKb(ss, data.id);
   }
   else addLead(ss, data);
   return ContentService.createTextOutput('ok');
@@ -124,6 +127,15 @@ function setKbStatus(ss, id, status) {
   const vals = sh.getDataRange().getValues();
   for (let i = 1; i < vals.length; i++) {
     if (String(vals[i][0]).trim() === String(id || '').trim()) { sh.getRange(i + 1, 6).setValue(status); return; }
+  }
+}
+
+function deleteKb(ss, id) {
+  const sh = ss.getSheetByName(SHEET_KB);
+  if (!sh) return;
+  const vals = sh.getDataRange().getValues();
+  for (let i = vals.length - 1; i >= 1; i--) {
+    if (String(vals[i][0]).trim() === String(id || '').trim()) sh.deleteRow(i + 1);
   }
 }
 
